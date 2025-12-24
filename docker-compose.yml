@@ -1,0 +1,133 @@
+services:
+  # Instance 1: Version 15
+  db_v15:
+    image: postgres:${PG15_VERSION}
+    container_name: postgres_15
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG15_USER}
+      POSTGRES_PASSWORD: ${PG15_PASS}
+      POSTGRES_DB: ${PG15_DB}
+      INIT_SCHEMAS: ${PG15_SCHEMAS}
+      INIT_EXTENSIONS: ${PG15_EXTENSIONS}
+    ports:
+      - "${PG15_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - pg15_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pgnet
+
+  # Instance 2: Version 16
+  db_v16:
+    image: postgres:${PG16_VERSION}
+    container_name: postgres_16
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG16_USER}
+      POSTGRES_PASSWORD: ${PG16_PASS}
+      POSTGRES_DB: ${PG16_DB}
+      INIT_SCHEMAS: ${PG16_SCHEMAS}
+      INIT_EXTENSIONS: ${PG16_EXTENSIONS}
+    ports:
+      - "${PG16_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - pg16_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pgnet
+
+  # Instance 3: Version 17
+  db_v17:
+    image: postgres:${PG17_VERSION}
+    container_name: postgres_17
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG17_USER}
+      POSTGRES_PASSWORD: ${PG17_PASS}
+      POSTGRES_DB: ${PG17_DB}
+      INIT_SCHEMAS: ${PG17_SCHEMAS}
+      INIT_EXTENSIONS: ${PG17_EXTENSIONS}
+    ports:
+      - "${PG17_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - pg17_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pgnet
+
+  # Instance 4: Version 18
+  db_v18:
+    image: postgres:${PG18_VERSION}
+    container_name: postgres_18
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG18_USER}
+      POSTGRES_PASSWORD: ${PG18_PASS}
+      POSTGRES_DB: ${PG18_DB}
+      INIT_SCHEMAS: ${PG18_SCHEMAS}
+      INIT_EXTENSIONS: ${PG18_EXTENSIONS}
+    ports:
+      - "${PG18_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - pg18_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pgnet
+
+  # Admin UI (ตัวเดียวคุมได้ทั้งคู่)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "${PGADMIN_PORT}:80"
+    depends_on:
+      db_v15:
+        condition: service_healthy
+      db_v16:
+        condition: service_healthy
+      db_v17:
+        condition: service_healthy
+      db_v18:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - pgnet
+
+volumes:
+  pg15_data:
+  pg16_data:
+  pg17_data:
+  pg18_data:
+  pgadmin_data:
+
+networks:
+  pgnet:
